@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Register domain</title>
+<body style="font-family:-apple-system,sans-serif;padding:20px;max-width:520px;margin:auto">
+<h2>One-time registration</h2>
+<p>Paste your Client ID and Client Secret from developer.tesla.com. They are sent only to Tesla, directly from this browser, and are not stored anywhere.</p>
+<label>Client ID<br><input id="cid" style="width:100%;padding:10px;font-size:16px"></label><br><br>
+<label>Client Secret<br><input id="sec" type="password" style="width:100%;padding:10px;font-size:16px"></label><br><br>
+<button id="go" style="padding:16px 24px;font-size:18px;background:#0a64ff;color:#ffffff;border:none;border-radius:10px;width:100%">Register domain with Tesla</button>
+<pre id="out" style="white-space:pre-wrap"></pre>
+<script>
+document.getElementById('go').onclick = async function() {
+  const out = document.getElementById('out');
+  out.textContent = 'Working...';
+  try {
+    const body = new URLSearchParams({
+      grant_type: 'client_credentials',
+      client_id: document.getElementById('cid').value.trim(),
+      client_secret: document.getElementById('sec').value.trim(),
+      scope: 'openid vehicle_device_data vehicle_cmds vehicle_charging_cmds',
+      audience: 'https://fleet-api.prd.na.vn.cloud.tesla.com'
+    });
+    const t = await fetch('https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token', {
+      method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body});
+    const tj = await t.json();
+    if (!tj.access_token) { out.textContent = 'Token step failed: ' + JSON.stringify(tj); return; }
+    const r = await fetch('https://fleet-api.prd.na.vn.cloud.tesla.com/api/1/partner_accounts', {
+      method: 'POST',
+      headers: {'Authorization': 'Bearer ' + tj.access_token, 'Content-Type': 'application/json'},
+      body: JSON.stringify({domain: 'cestmontplaisirinc.github.io'})});
+    out.textContent = 'Registration response (' + r.status + '): ' + (await r.text());
+  } catch (e) { out.textContent = 'Error: ' + e; }
+};
+</script></body>
