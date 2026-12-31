@@ -1,0 +1,5 @@
+.well-known/appspecific/com.tesla.3p.public-key.pem
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEYZtIOaVFdp/Klftszd6cADM6Vs/k
+mKaylbxfThn1LsRxSrQFk4qPu65GzzB0Pk7h5dsgtcGSsKXOY6aWkDyqug==
+-----END PUBLIC KEY-----
